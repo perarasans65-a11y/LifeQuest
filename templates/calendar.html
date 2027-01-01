@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<h1>Calendar</h1>
+<form class="d-flex gap-2 mb-2"><select class="form-select w-auto" name="view">{% for v in ['month','week','day'] %}<option {{'selected' if v==view}}>{{v}}</option>{% endfor %}</select><input class="form-control w-auto" type="date" name="d" value="{{d}}"><button class="btn btn-primary">Show</button></form>
+<p><a href="{{url_for('module',key='events')}}">Add or edit events</a></p>
+<div style="overflow-x:auto"><div style="display:grid;gap:4px;grid-template-columns:repeat({{1 if view=='day' else 7}},minmax(90px,1fr))">
+{% for x in days %}<div class="panel m-0 p-2" style="{{'outline:3px solid #f59e0b' if x==today}}"><b>{{x.strftime('%a %d %b')}}</b>{% for i in items.get(x|string,[]) %}<div class="small">{{i}}</div>{% endfor %}</div>{% endfor %}</div></div>{% endblock %}

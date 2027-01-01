@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Change your password · LIFE QUEST{% endblock %}
+{% block body %}
+<section class="auth-layout reset-layout">
+  <div class="auth-story">
+    <div class="auth-brand"><i class="fa-solid fa-route"></i> LIFE QUEST</div>
+    <div class="auth-story-copy">
+      <p class="eyebrow">Account security</p>
+      <h1>Keep your account secure.</h1>
+      <p>Change your password after signing in. Your current password is required.</p>
+    </div>
+    <p class="auth-footnote">No email verification code is used.</p>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="auth-card reset-card">
+      <h2>Change Your Password</h2>
+      <p>Enter your current password, then choose a new one.</p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+        <label class="form-label" for="current-password">Current Password
+          <span class="password-input">
+            <i class="fa-solid fa-lock password-lock" aria-hidden="true"></i>
+            <input class="form-control" id="current-password" name="current_password" type="password"
+                   autocomplete="current-password" placeholder="Enter current password" required>
+            <button class="password-toggle" type="button" data-password-toggle
+                    aria-label="Show current password" aria-controls="current-password" aria-pressed="false">
+              <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+            </button>
+          </span>
+        </label>
+        <label class="form-label" for="new-password">New Password
+          <span class="password-input">
+            <i class="fa-solid fa-lock password-lock" aria-hidden="true"></i>
+            <input class="form-control" id="new-password" name="password" type="password"
+                   autocomplete="new-password" minlength="8" placeholder="Enter new password" required>
+            <button class="password-toggle" type="button" data-password-toggle
+                    aria-label="Show new password" aria-controls="new-password" aria-pressed="false">
+              <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+            </button>
+          </span>
+        </label>
+        <label class="form-label" for="confirm-password">Confirm Password
+          <span class="password-input">
+            <i class="fa-solid fa-lock password-lock" aria-hidden="true"></i>
+            <input class="form-control" id="confirm-password" name="confirm" type="password"
+                   autocomplete="new-password" minlength="8" placeholder="Confirm new password" required>
+            <button class="password-toggle" type="button" data-password-toggle
+                    aria-label="Show confirmed password" aria-controls="confirm-password" aria-pressed="false">
+              <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+            </button>
+          </span>
+        </label>
+        <button class="btn btn-primary reset-submit w-100" type="submit">Change Password</button>
+      </form>
+      <div class="auth-links">
+        <a href="{{url_for('profile')}}"><i class="fa-solid fa-arrow-left"></i> Back to profile</a>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById(button.getAttribute("aria-controls"));
+      const icon = button.querySelector("i");
+      const showPassword = input.type === "password";
+      input.type = showPassword ? "text" : "password";
+      button.setAttribute("aria-pressed", String(showPassword));
+      const label = input.id === "current-password" ? "current" : input.id === "new-password" ? "new" : "confirmed";
+      button.setAttribute("aria-label", `${showPassword ? "Hide" : "Show"} ${label} password`);
+      icon.classList.toggle("fa-eye", showPassword);
+      icon.classList.toggle("fa-eye-slash", !showPassword);
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{'Create account' if register else 'Log in'}} · LIFE QUEST{% endblock %}
+{% block body %}
+<section class="auth-layout {{'register-layout' if register else 'login-layout'}}">
+  <div class="auth-story">
+    <div class="auth-brand"><i class="fa-solid fa-route"></i> LIFE QUEST</div>
+    <div class="auth-story-copy">
+      <p class="eyebrow">{{'Make room for what matters' if register else 'Account access'}}</p>
+      <h1>{{'A better routine starts here.' if register else "Let's get you back in."}}</h1>
+      <p>{{'Bring your plans, habits, and goals together in one calm space built around your life.' if register else 'Sign in to continue your LIFE QUEST journey.'}}</p>
+    </div>
+    <p class="auth-footnote">{{'Your next chapter starts with one step.' if register else 'Your next chapter starts with one step.'}}</p>
+  </div>
+  <div class="auth-form-wrap">
+    <div class="auth-card {{'login-card' if not register else ''}}">
+      <h2>{{'Create your account' if register else 'Welcome back'}}</h2>
+      <p>{{'Start building a routine that works for you.' if register else 'Sign in to pick up where you left off.'}}</p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+        {% if register %}
+        {% for n,l,t in ([('name','Full name','text')] if register else []) + [('email','Email address','email')] + ([('mobile','Mobile number','tel')] if register else []) + [('password','Password','password')] + ([('confirm','Confirm password','password')] if register else []) %}
+        <label class="form-label">{{l}}
+          <input class="form-control" name="{{n}}" type="{{t}}" autocomplete="{{'new-password' if n in ['password','confirm'] and register else ('current-password' if n=='password' else n)}}" {% if n=='password' or n=='confirm' %}minlength="8"{% endif %} required>
+        </label>
+        {% endfor %}
+        {% else %}
+        <label class="form-label" for="login-email">Email address
+          <span class="auth-input-icon">
+            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+            <input class="form-control" id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </span>
+        </label>
+        <label class="form-label" for="login-password">Password
+          <span class="password-input">
+            <i class="fa-solid fa-lock password-lock" aria-hidden="true"></i>
+            <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-controls="login-password" aria-pressed="false">
+              <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+            </button>
+          </span>
+        </label>
+        {% endif %}
+        <button class="btn btn-primary w-100">{{'Create account' if register else 'Log in'}}</button>
+      </form>
+      {% if not register %}<p class="form-text auth-password-note">Password changes require signing in with your current password. Update it from Profile.</p>{% endif %}
+      <div class="auth-links">
+        <a href="{{url_for('signin' if register else 'register')}}">{{'Already have an account? Log in' if register else 'New to LIFE QUEST? Create an account'}}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% if not register %}
+<script>
+  document.querySelector("[data-password-toggle]").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    const input = document.getElementById(button.getAttribute("aria-controls"));
+    const icon = button.querySelector("i");
+    const showPassword = input.type === "password";
+    input.type = showPassword ? "text" : "password";
+    button.setAttribute("aria-pressed", String(showPassword));
+    button.setAttribute("aria-label", `${showPassword ? "Hide" : "Show"} password`);
+    icon.classList.toggle("fa-eye", showPassword);
+    icon.classList.toggle("fa-eye-slash", !showPassword);
+  });
+</script>
+{% endif %}
+{% endblock %}

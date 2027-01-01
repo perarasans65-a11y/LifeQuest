@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="tasks-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Plan your day</p>
+      <h1>Daily work</h1>
+      <p>Turn your priorities into small, achievable steps.</p>
+    </div>
+  </div>
+  {% set e = edit or {} %}
+  <details class="entry-editor" {% if edit %}open{% endif %}>
+    <summary class="btn btn-primary">
+      <i class="fa-solid {{'fa-pen-to-square' if edit else 'fa-plus'}}"></i>
+      {{'Edit task' if edit else 'Add a task'}}
+    </summary>
+    <form method="post" class="panel row g-3">
+      <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+      <div class="col-md-6"><label>Task title<input class="form-control" name="title" maxlength="150" value="{{e.title or ''}}" required></label></div>
+      <div class="col-6 col-md-3"><label>Date<input class="form-control" type="date" name="d" value="{{e.d or today}}" required></label></div>
+      <div class="col-6 col-md-3"><label>Time<input class="form-control" type="time" name="t" value="{{e.t or ''}}" required></label></div>
+      <div class="col-12"><label>Description<textarea class="form-control" name="description" rows="2">{{e.description or ''}}</textarea></label></div>
+      <div class="col-md-4"><label>Category<input class="form-control" name="category" maxlength="50" value="{{e.category or ''}}"></label></div>
+      {% for name,opts in [('priority',['Medium','High','Low']),('status',['Pending','In Progress','Completed'])] %}
+      <div class="col-6 col-md-3"><label>{{name|title}}<select class="form-select" name="{{name}}">{% for o in opts %}<option {{'selected' if e[name]==o}}>{{o}}</option>{% endfor %}</select></label></div>
+      {% endfor %}
+      <div class="col-12"><button class="btn btn-primary">{{'Save task' if edit else 'Create task'}}</button></div>
+    </form>
+  </details>
+  {% for label,group in [('Overdue',tasks|selectattr('overdue')|list),('Today',tasks|rejectattr('overdue')|selectattr('d','eq',today)|list),('Upcoming',tasks|rejectattr('overdue')|selectattr('d','gt',today)|list),('Completed earlier',tasks|selectattr('status','eq','Completed')|selectattr('d','lt',today)|list)] %}
+  <h2>{{label}}</h2>
+  {% for t in group %}
+  <article class="task {{t.priority}}">
+    <div><b>{{t.title}}</b><br><small>{{t.d}} at {{t.t}} · {{t.priority}} priority · {{t.status}}{% if t.category %} · {{t.category}}{% endif %}</small><br>{{t.description}}</div>
+    <div class="entry-actions">
+      <a class="btn btn-sm btn-outline-secondary" href="{{url_for('tasks',tid=t.id)}}">Edit</a>
+      {% for a,l in [('done','Done'),('delete','Delete')] %}
+      <form method="post" action="{{url_for('task_action',tid=t.id,action=a)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="btn btn-sm btn-outline-secondary">{{l}}</button></form>
+      {% endfor %}
+    </div>
+  </article>
+  {% else %}<p class="empty-state">No tasks here.</p>{% endfor %}
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block body %}<h1>Results for “{{q}}”</h1>
+{% for k,r in hits %}<div class="task"><a href="{{url_for('tasks',tid=r.id) if k=='tasks' else url_for('module',key=k,rid=r.id)}}">{{'Dailywork' if k=='tasks' else M[k][0]}}: {{r.title or r.name or r.description or r.entry_date}}</a></div>{% else %}<p>No matches. Try another word.</p>{% endfor %}{% endblock %}

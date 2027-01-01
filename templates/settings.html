@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Settings · LIFE QUEST{% endblock %}
+{% block body %}
+<section class="settings-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Make it yours</p>
+      <h1>Settings</h1>
+      <p>Personalize how LIFE QUEST looks and works for you.</p>
+    </div>
+  </div>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+    <section class="panel settings-section">
+      <div class="settings-icon"><i class="fa-solid fa-palette"></i></div>
+      <div class="settings-section-content">
+        <h2>Appearance</h2>
+        <p>Choose a color theme and display style.</p>
+        <label class="settings-row" for="theme">
+          <span><b>Color theme</b><small>Choose the accent color used across your pages.</small></span>
+          <select id="theme" class="form-select settings-select" name="theme">
+            {% for value,label in [('blue','Sky blue'),('green','Fresh green'),('violet','Soft violet')] %}
+            <option value="{{value}}" {{'selected' if preferences.theme==value}}>{{label}}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="settings-row" for="dark_mode">
+          <span><b>Dark mode</b><small>Use a darker background and softer contrast.</small></span>
+          <input id="dark_mode" class="form-check-input settings-switch" type="checkbox" name="dark_mode" {{'checked' if preferences.dark_mode}}>
+        </label>
+        <label class="settings-row" for="compact_mode">
+          <span><b>Compact layout</b><small>Reduce spacing to fit more information on screen.</small></span>
+          <input id="compact_mode" class="form-check-input settings-switch" type="checkbox" name="compact_mode" {{'checked' if preferences.compact_mode}}>
+        </label>
+      </div>
+    </section>
+    <section class="panel settings-section">
+      <div class="settings-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+      <div class="settings-section-content">
+        <h2>Wellness goals</h2>
+        <p>Set the daily amount you want to track.</p>
+        <label class="settings-row" for="water_goal">
+          <span><b>Daily water goal</b><small>Choose an amount between 250 and 10,000 ml.</small></span>
+          <div class="input-group settings-water">
+            <input id="water_goal" class="form-control" type="number" min="250" max="10000" step="50" name="water_goal" value="{{preferences.water_goal}}" required>
+            <span class="input-group-text">ml</span>
+          </div>
+        </label>
+      </div>
+    </section>
+    <div class="form-actions"><button class="btn btn-primary"><i class="fa-solid fa-check me-2"></i>Save preferences</button></div>
+  </form>
+</section>
+{% endblock %}

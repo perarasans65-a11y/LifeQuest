@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<h1>Reports</h1>
+<form class="d-flex flex-wrap gap-2 mb-3"><select class="form-select w-auto" name="period">{% for v in ['day','week','month'] %}<option {{'selected' if v==period}}>{{v}}</option>{% endfor %}</select><input class="form-control w-auto" type="date" name="d" value="{{end}}"><button class="btn btn-primary">Show</button><button class="btn btn-outline-secondary" name="export" value="1">Export CSV</button></form>
+<div class="stats">{% for k,v in s.stats.items() %}<div><b>{{v}}</b>{{k}}</div>{% endfor %}</div>
+<div class="panel"><h2>Tasks completed</h2><canvas id="p"></canvas><h2>Walking (km)</h2><canvas id="w"></canvas><h2>Daily expenses</h2><canvas id="a"></canvas><h2>Expenses by category</h2><div style="max-width:360px"><canvas id="b"></canvas></div><h2>Goal progress (current)</h2><canvas id="c"></canvas></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>const draw=(el,type,labels,data)=>new Chart(el,{type,data:{labels,datasets:[{label:'Value',data}]}});
+const cats={{s.cats|tojson}},g={{s.goals|tojson}};
+draw(p,'bar',{{s.days|tojson}},{{s.done|tojson}});draw(w,'line',{{s.days|tojson}},{{s.km|tojson}});draw(a,'line',{{s.days|tojson}},{{s.daily|tojson}});draw(b,'pie',Object.keys(cats),Object.values(cats));draw(c,'bar',Object.keys(g),Object.values(g));</script>{% endblock %}

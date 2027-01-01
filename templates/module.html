@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="module-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Your journey</p>
+      <h1>{{title}}</h1>
+      <p>Keep your progress organized and moving forward.</p>
+    </div>
+  </div>
+  {% if key in ['walks','exercise','water','sleep'] %}
+  <nav class="module-tabs" aria-label="Fitness tracking">
+    {% for k in ['walks','exercise','water','sleep'] %}
+    <a class="btn btn-sm {{'btn-primary' if key==k else 'btn-outline-secondary'}}" href="{{url_for('module',key=k)}}">{{k|title}}</a>
+    {% endfor %}
+  </nav>
+  <div class="panel wellness-summary">
+    <h2>Today's wellness</h2>
+    <p class="mb-0">{{info['Walking km']}} km walked <span>·</span> {{info['Exercise min']}} min exercise <span>·</span> {{info['Water ml']}} of {{goal}} ml water ({{[goal-info['Water ml'],0]|max}} ml left)</p>
+  </div>
+  {% endif %}
+  {% if key=='expense' %}
+  <div class="stats">
+    <div><b>{{money.Income}}</b>Total income</div>
+    <div><b>{{money.Expense}}</b>Total expenses</div>
+    <div><b>{{money.Income-money.Expense}}</b>Available balance</div>
+  </div>
+  {% endif %}
+  {% set e=edit or {} %}
+  <details class="entry-editor" {% if edit %}open{% endif %}>
+    <summary class="btn btn-primary">
+      <i class="fa-solid {{'fa-pen-to-square' if edit else 'fa-plus'}}"></i>
+      {{'Edit ' ~ title|lower if edit else 'Add ' ~ title|lower}}
+    </summary>
+    <form method="post" class="panel row g-3">
+      <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+      {% for n,t in fields %}
+      <label class="col-md-4">{{n.replace('_',' ')|capitalize}}
+        {% if t is not string %}
+        <select class="form-select" name="{{n}}">
+          {% for o in t %}<option {{'selected' if e[n]==o}}>{{o}}</option>{% endfor %}
+        </select>
+        {% elif t=='area' %}
+        <textarea class="form-control" name="{{n}}">{{e[n] or ''}}</textarea>
+        {% else %}
+        <input class="form-control" type="{{t}}" name="{{n}}" value="{{e[n] if e[n] is not none and n in e else (today if t=='date' else '')}}" {% if t=='number' %}min="0" step="0.01" {% if n=='progress' %}max="100"{% endif %}{% endif %} {{'' if n in optional else 'required'}}>
+        {% endif %}
+      </label>
+      {% endfor %}
+      <div class="col-12"><button class="btn btn-primary">{{'Save changes' if edit else 'Save entry'}}</button></div>
+    </form>
+  </details>
+  {% for r in data %}
+  <article class="task">
+    <div class="entry-details">
+      {% for n,t in fields %}{% if r[n] is not none %}<b>{{n.replace('_',' ')|capitalize}}:</b> {{r[n]}}<span class="entry-separator"> · </span>{% endif %}{% endfor %}
+      {% if key=='habits' %}
+      <div class="entry-extra">Current streak {{r.current}} days · longest {{r.best}} days · last 7 days {{r.week}}/7</div>
+      <progress class="w-100" max="7" value="{{r.week}}"></progress>
+      {% endif %}
+      {% if key=='goals' %}
+      <progress class="w-100" max="100" value="{{r.progress}}"></progress>
+      {% if r.status!='Completed' and r.target_date<today %}<span class="text-danger">Overdue</span>{% endif %}
+      {% endif %}
+    </div>
+    <div class="entry-actions">
+      {% if key=='habits' %}
+      <form method="post" action="{{url_for('toggle',hid=r.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="btn btn-sm btn-primary">{{'Undo today' if r.done else 'Done today'}}</button></form>
+      {% endif %}
+      <a class="btn btn-sm btn-outline-secondary" href="{{url_for('module',key=key,rid=r.id)}}">Edit</a>
+      <form method="post" action="{{url_for('remove',key=key,rid=r.id)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </div>
+  </article>
+  {% else %}<p class="empty-state">Nothing here yet. Use the Add button to create your first entry.</p>{% endfor %}
+</section>
+{% endblock %}

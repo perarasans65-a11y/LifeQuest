@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · LIFE QUEST{% endblock %}
+{% block body %}
+<section class="dashboard-page">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+      <p class="eyebrow">Your overview · {{today}}</p>
+      <h1>Good to see you, {{current_user.name}}.</h1>
+      <p class="mb-0">A little progress each day adds up. Here’s where you are today.</p>
+    </div>
+    <a class="btn btn-primary" href="{{url_for('tasks')}}"><i class="fa-solid fa-plus me-2"></i>Plan a task</a>
+  </div>
+  <div class="stats">
+    <div><b>{{tasks|length}}</b>Total tasks</div>
+    <div><b>{{completed}}</b>Completed</div>
+    <div><b>{{tasks|length-completed}}</b>Still in progress</div>
+    <div><b>{{day().stats['Habit completion %']}}%</b>Habit completion today</div>
+  </div>
+  {% set m=month() %}
+  {% set n=day().stats %}
+  <div class="stats">
+    {% for k in ['Expenses','Walking km','Exercise min','Water ml','Average sleep h'] %}
+    <div><b>{{n[k]}}</b>{{k}}{{' today' if k!='Average sleep h' else ''}}</div>
+    {% endfor %}
+    <div><b>{{m.stats['Expenses']}}</b>Expenses this month</div>
+    <div><b>{{m.goals.values()|select('lt',100)|list|length}}</b>Goals in progress</div>
+  </div>
+  <div class="row g-3">
+    <div class="col-xl-8">
+      <div class="panel">
+        <h2>Weekly progress</h2>
+        <p>Completed tasks by scheduled day</p>
+        <canvas id="week" height="90"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Keep your momentum</h2>
+        <div class="row g-4">
+          <div class="col-md-6"><h3 class="h6">Goal progress</h3><canvas id="goals" height="130"></canvas></div>
+          <div class="col-md-6"><h3 class="h6">Expenses this month</h3><canvas id="spend" height="130"></canvas></div>
+        </div>
+        <h3 class="h6 mt-4">Walking, last 7 days (km)</h3>
+        <canvas id="walk" height="90"></canvas>
+      </div>
+    </div>
+    <div class="col-xl-4">
+      <div class="panel">
+        <h2>Today</h2>
+        {% for t in tasks if t.d==today %}
+        <div class="task {{t.priority}}"><div><b>{{t.title}}</b><br><small>{{t.t}} · {{t.status}}</small></div></div>
+        {% else %}
+        <p>Nothing planned today. <a href="{{url_for('tasks')}}">Add your first task</a></p>
+        {% endfor %}
+      </div>
+      <div class="panel">
+        <h2>Coming up</h2>
+        {% for t in (tasks|selectattr('d','gt',today)|list)[:4] %}
+        <div class="task {{t.priority}}"><div><b>{{t.title}}</b><br><small>{{t.d}} · {{t.t}}</small></div></div>
+        {% else %}<p>No upcoming tasks.</p>{% endfor %}
+      </div>
+      <div class="panel">
+        <h2>Upcoming events</h2>
+        {% for e in (event_reminders|selectattr('d','ge',today)|sort(attribute='d'))[:5] %}
+        <p class="mb-2"><b>{{e.d}}</b> · {{e.t}}<br>{{e.title}}</p>
+        {% else %}<p>No upcoming events.</p>{% endfor %}
+        <h2>Monthly habits</h2>
+        <p>{{m.stats['Habit completion %']}}% completion</p>
+        <progress class="w-100" max="100" value="{{m.stats['Habit completion %']}}"></progress>
+      </div>
+    </div>
+  </div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+new Chart(document.getElementById('week'),{type:'bar',data:{labels:{{labels|tojson}},datasets:[{label:'Completed',data:{{done|tojson}},backgroundColor:'#1559bd',borderRadius:7}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+const bar=(el,o)=>new Chart(document.getElementById(el),{type:'bar',data:{labels:Object.keys(o),datasets:[{label:'Value',data:Object.values(o),backgroundColor:'#73b89d',borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+bar('goals',{{m.goals|tojson}});bar('spend',{{m.cats|tojson}});
+{% set w=week() %}
+new Chart(document.getElementById('walk'),{type:'line',data:{labels:{{w.days|tojson}},datasets:[{label:'km',data:{{w.km|tojson}},borderColor:'#1559bd',backgroundColor:'rgba(21,89,189,.12)',fill:true,tension:.35}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+</script>
+{% endblock %}
